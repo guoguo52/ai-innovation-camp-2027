@@ -138,6 +138,43 @@
     });
   }
 
+  /* Preview gallery */
+  var previewGallery = document.querySelector("[data-preview-gallery]");
+  if (previewGallery) {
+    var previewTabs = Array.prototype.slice.call(previewGallery.querySelectorAll('[role="tab"]'));
+    var previewPanels = Array.prototype.slice.call(previewGallery.querySelectorAll('[role="tabpanel"]'));
+
+    var activatePreview = function (tab) {
+      previewTabs.forEach(function (item) {
+        var isActive = item === tab;
+        item.classList.toggle("is-active", isActive);
+        item.setAttribute("aria-selected", String(isActive));
+        item.tabIndex = isActive ? 0 : -1;
+      });
+      previewPanels.forEach(function (panel) {
+        var isActive = panel.id === tab.getAttribute("aria-controls");
+        panel.classList.toggle("is-active", isActive);
+        panel.hidden = !isActive;
+      });
+    };
+
+    previewTabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () { activatePreview(tab); });
+      tab.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowRight") next = previewTabs[(index + 1) % previewTabs.length];
+        if (event.key === "ArrowLeft") next = previewTabs[(index - 1 + previewTabs.length) % previewTabs.length];
+        if (event.key === "Home") next = previewTabs[0];
+        if (event.key === "End") next = previewTabs[previewTabs.length - 1];
+        if (next) {
+          event.preventDefault();
+          activatePreview(next);
+          next.focus();
+        }
+      });
+    });
+  }
+
   /* Enrollment form */
   var form = document.querySelector("[data-enroll-form]");
   if (!form) return;
